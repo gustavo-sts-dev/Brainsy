@@ -21,19 +21,9 @@ const updateMeResponse = z.object({
 });
 
 const updateMeBody = z.object({
-  status: z.literal("ok"),
-  data: z
-    .object({
-      username: z.string(),
-      name: z.string(),
-      email: z.string(),
-      streak: z.number(),
-    })
-    .optional(),
-});
+  username: z.string(),
+  name: z.string(),
+  email: z.string(),
+}).optional;
 
-export {
-  getMeResponse,
-  updateMeBody,
-  updateMeResponse,
-}
+export { getMeResponse, updateMeBody, updateMeResponse };

@@ -5,8 +5,6 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 async function validateAccessToken(req: FastifyRequest, rep: FastifyReply) {
   const rawCookie = req.cookies["access_token"];
 
-  console.log(rawCookie)
-
   if (!rawCookie) throw new Error("Cookie de sessão ausente.");
 
   const { valid, value } = req.unsignCookie(rawCookie);
