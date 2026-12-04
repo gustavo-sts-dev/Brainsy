@@ -7,7 +7,8 @@
   },
   "imports": {
     "#src/*": "./src/*.ts",
-    "#config/*": "./src/config/*.ts"
+    "#config/*": "./src/config/*.ts",
+    "#database/*": "./src/database/*.ts"
   },
   "author": "Gustavo da Silva Santos",
   "license": "UNLICENSED",
@@ -21,23 +22,34 @@
   "packageManager": "pnpm@12.23.0",
   "type": "module",
   "dependencies": {
-    "@fastify/cookie": "^11.1.5",
+    "@fastify/cookie": "^10.0.1",
     "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.2.0",
     "@fastify/swagger": "^9.9.5",
     "@fastify/swagger-ui": "^6.1.5",
     "@fastify/type-provider-zod": "^1.0.3",
+    "@neondatabase/serverless": "^1.2.1",
+    "@types/jsonwebtoken": "^9.0.10",
+    "argon2": "^0.45.2",
+    "dotenv": "^18.0.10",
+    "drizzle-orm": "1.0.0-rc.6",
     "fastify": "^5.12.8",
+    "fastify-plugin": "^6.0.1",
+    "jsonwebtoken": "^9.0.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@eslint/json": "^2.1.1",
     "@types/node": "^26.6.10",
+    "drizzle-kit": "1.0.0-rc.6",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.14.0",
     "prettier": "3.10.1",
-    "typescript-eslint": "^8.74.0"
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.15",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
   }
 }

@@ -15,6 +15,11 @@ const env = z
       return origins;
     }),
     COOKIE_SECRET: z.string().min(32),
+    DATABASE_URL: z.string(),
+    JWT_ACCESS_TOKEN_SECRET: z.string().min(32),
+    JWT_REFRESH_TOKEN_SECRET: z.string().min(32),
+    ACCESS_TOKEN_EXPIRATION: z.string().default("15m"),
+    REFRESH_TOKEN_EXPIRATION: z.string().default("7d"),
   })
   .parse(process.env);
 
