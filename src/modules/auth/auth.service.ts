@@ -24,12 +24,12 @@ function isUniqueViolation(error: unknown) {
   return codeOf(error) === PG_UNIQUE_VIOLATION;
 }
 
-type PublicUser = { id: string; name: string; username: string; email: string };
+type PublicUser = { id: string; name: string; username: string; email: string, streak: number | null };
 
 function buildAuthResult(user: PublicUser) {
   return {
     tokens: generateAuthTokens(user.id),
-    user: { name: user.name, username: user.username, email: user.email },
+    user: { name: user.name, username: user.username, email: user.email, streak: user.streak },
   };
 }
 

@@ -24,6 +24,7 @@ export const authResponseSchema = z.object({
       name: z.string(),
       username: z.string(),
       email: z.string(),
+      streak: z.number()
     }),
   }),
 });
