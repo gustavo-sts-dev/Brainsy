@@ -8,36 +8,60 @@ import {
 } from "#src/modules/auth/auth.password";
 import type { LoginBody, RegisterBody } from "#src/modules/auth/auth.schemas";
 import { DrizzleQueryError } from "drizzle-orm";
-import { DatabaseError } from "@neondatabase/serverless";
+import { RefreshTokensRepository } from "#src/modules/auth/refresh-tokens.repository";
+import { createHash } from "node:crypto";
+
+const sha256 = (value: string) =>
+  createHash("sha256").update(value).digest("hex");
 
 const PG_UNIQUE_VIOLATION = "23505";
 
-const codeOf = (error: unknown) => {
-  if (
-    error instanceof DrizzleQueryError &&
-    error.cause instanceof DatabaseError
-  )
-    return error.cause.code;
-};
+function isUniqueViolation(error: unknown): boolean {
+  let current: unknown = error;
 
-function isUniqueViolation(error: unknown) {
-  return codeOf(error) === PG_UNIQUE_VIOLATION;
+  for (let depth = 0; depth < 5 && current; depth++) {
+    if (
+      typeof current === "object" &&
+      (current as { code?: unknown }).code === PG_UNIQUE_VIOLATION
+    ) {
+      return true;
+    }
+    current = (current as { cause?: unknown }).cause;
+  }
+
+  return false;
 }
 
-type PublicUser = { id: string; name: string; username: string; email: string, streak: number | null };
+type PublicUser = {
+  id: string;
+  name: string;
+  username: string;
+  email: string;
+  streak: number | null;
+};
 
 function buildAuthResult(user: PublicUser) {
   return {
     tokens: generateAuthTokens(user.id),
-    user: { name: user.name, username: user.username, email: user.email, streak: user.streak },
+    user: {
+      name: user.name,
+      username: user.username,
+      email: user.email,
+      streak: user.streak,
+    },
   };
 }
 
 class AuthService {
   private readonly usersRepository: UsersRepository;
+  private readonly refreshTokensRepository: RefreshTokensRepository;
 
-  constructor(usersRepository: UsersRepository) {
+  constructor(
+    usersRepository: UsersRepository,
+    refreshTokensRepository: RefreshTokensRepository,
+  ) {
     this.usersRepository = usersRepository;
+    this.refreshTokensRepository = refreshTokensRepository;
   }
 
   async register({ name, username, email, password }: RegisterBody) {
@@ -61,7 +85,7 @@ class AuthService {
 
   async login({ email, password }: LoginBody) {
     let user;
-    
+
     try {
       [user] = await this.usersRepository.findByEmail(email);
     } catch (error) {
@@ -81,7 +105,20 @@ class AuthService {
     return buildAuthResult(user);
   }
 
-  async renewCookies(userId: string) {
+  async renewCookies(userId: string, refreshToken: string, exp: number) {
+    try {
+      await this.refreshTokensRepository.create({
+        hash_token: sha256(refreshToken),
+        user_id: userId,
+        exp: new Date(exp * 1000),
+      });
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new AppError("Refresh token já utilizado.", 401);
+      }
+      throw error;
+    }
+
     return generateAuthTokens(userId);
   }
 }

@@ -9,10 +9,14 @@ import {
 } from "#src/modules/auth/auth.schemas";
 import { AuthService } from "#src/modules/auth/auth.service";
 import { validateRefreshToken } from "#src/middlewares/refresh-token.middleware";
+import { RefreshTokensRepository } from "#src/modules/auth/refresh-tokens.repository";
 
 export function authRoutes(app: FastifyInstance) {
   const controller = new AuthController(
-    new AuthService(new UsersRepository(app.db)),
+    new AuthService(
+      new UsersRepository(app.db),
+      new RefreshTokensRepository(app.db),
+    ),
   );
   const router = app.withTypeProvider<ZodTypeProvider>();
 

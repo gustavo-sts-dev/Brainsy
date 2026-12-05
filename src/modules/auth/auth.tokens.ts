@@ -1,5 +1,6 @@
 import jwt, { type SignOptions } from "jsonwebtoken";
 import { env } from "#src/config/env.config";
+import { randomUUID } from "node:crypto";
 
 type TokenType = "access" | "refresh";
 
@@ -25,7 +26,11 @@ const TOKEN_CONFIG: Record<
 
 function generateToken(type: TokenType, userId: string) {
   const { secret, options } = TOKEN_CONFIG[type];
-  return jwt.sign({}, secret, { ...options, subject: userId });
+  return jwt.sign({}, secret, {
+    ...options,
+    subject: userId,
+    jwtid: randomUUID(),
+  });
 }
 
 export function generateAuthTokens(userId: string) {

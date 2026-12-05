@@ -51,7 +51,11 @@ class AuthController {
   }
 
   async renewCookies(req: FastifyRequest, rep: FastifyReply) {
-    const tokens = await this.authService.renewCookies(req.userId);
+    const tokens = await this.authService.renewCookies(
+      req.userId,
+      req.refreshTokenValue,
+      req.refreshToken.exp!,
+    );
     setAuthCookies(rep, tokens);
     return rep.status(200).send({});
   }

@@ -3,7 +3,6 @@ import { usersTable } from "#src/database/schemas/users.schema";
 import { eq } from "drizzle-orm";
 import type { UserData } from "#src/modules/users/users.types";
 
-// Colunas seguras para expor: o hash da senha nunca sai daqui por acidente.
 const publicColumns = {
   id: usersTable.id,
   email: usersTable.email,

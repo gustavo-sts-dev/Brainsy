@@ -1,4 +1,5 @@
 import { DB } from "#src/database/connect.database";
+import { JwtPayload } from "jsonwebtoken";
 
 declare module "fastify" {
   interface FastifyInstance {
@@ -6,5 +7,7 @@ declare module "fastify" {
   }
   interface FastifyRequest {
     userId: string;
+    refreshToken: JwtPayload;
+    refreshTokenValue: string;
   }
 }
